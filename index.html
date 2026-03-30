@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Watcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: black;
+            color: #8b0000;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: default;
+        }
+        h1 {
+            font-size: 48px;
+            animation: pulse 1.5s infinite;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px red;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; text-shadow: 0 0 5px red; }
+            50% { opacity: 0.7; text-shadow: 0 0 20px darkred; }
+            100% { opacity: 1; text-shadow: 0 0 5px red; }
+        }
+        .ip {
+            font-size: 28px;
+            margin: 30px 0;
+            color: #ff4444;
+            background: #1a0000;
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 1px solid #8b0000;
+            font-family: monospace;
+            letter-spacing: 2px;
+        }
+        .loading {
+            font-size: 20px;
+            color: #666;
+        }
+        .message {
+            font-size: 24px;
+            margin: 20px 0;
+            color: #ccc;
+        }
+        .glitch {
+            margin-top: 50px;
+            font-size: 14px;
+            color: #333;
+            animation: glitch 0.3s infinite;
+        }
+        @keyframes glitch {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        .timer {
+            margin-top: 30px;
+            font-size: 16px;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+    <h1>Я ЗНАЮ, ГДЕ ТЫ</h1>
+    <div class="loading" id="loading">Получение данных...</div>
+    <div class="ip" id="ip" style="display: none;"></div>
+    <div class="message">Ты не один.</div>
+    <div class="message">Watcher наблюдает...</div>
+    <div class="glitch">[СИСТЕМА КОМПРОМЕТИРОВАНА]</div>
+    <div class="timer" id="timer"></div>
+
+    <script>
+        // Получаем реальный IP через бесплатный API
+        fetch('https://api.ipify.org?format=json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                const ipDiv = document.getElementById('ip');
+                ipDiv.innerHTML = 'Твой IP: ' + data.ip;
+                ipDiv.style.display = 'block';
+            })
+            .catch(error => {
+                // Если API не работает, показываем локальный адрес
+                document.getElementById('loading').innerHTML = 'Ошибка получения IP. Использую локальный...';
+                setTimeout(() => {
+                    document.getElementById('loading').style.display = 'none';
+                    const ipDiv = document.getElementById('ip');
+                    ipDiv.innerHTML = 'Твой IP: 127.0.0.1 (локальный)';
+                    ipDiv.style.display = 'block';
+                }, 1500);
+            });
+        
+        // Таймер обратного отсчёта
+        let seconds = 10;
+        const timerDiv = document.getElementById('timer');
+        
+        function updateTimer() {
+            timerDiv.innerHTML = '[ОСТАЛОСЬ ' + seconds + ' СЕКУНД]';
+            seconds--;
+            if (seconds < 0) {
+                timerDiv.innerHTML = '[ДОСТУП ПОЛУЧЕН]';
+                clearInterval(interval);
+            }
+        }
+        
+        const interval = setInterval(updateTimer, 1000);
+        updateTimer();
+        
+        // Страшное предупреждение при закрытии
+        window.onbeforeunload = function() {
+            return "Watcher не отпускает тебя...";
+        };
+    </script>
+</body>
+</html>
